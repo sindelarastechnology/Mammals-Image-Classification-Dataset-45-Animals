@@ -1,0 +1,1001 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>UAS Pengolahan Citra Digital — Klasifikasi 45 Spesies Mamalia</title>
+<style>
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{
+    font-family:'Segoe UI','Helvetica Neue',Arial,sans-serif;
+    background:#0d1117;
+    color:#c9d1d9;
+    line-height:1.7
+  }
+  .container{max-width:1100px;margin:0 auto;padding:20px 24px}
+  h1{color:#58a6ff;font-size:2rem;margin-bottom:8px;border-bottom:2px solid #30363d;padding-bottom:12px}
+  h2{color:#58a6ff;font-size:1.5rem;margin:40px 0 16px;border-bottom:1px solid #30363d;padding-bottom:8px}
+  h3{color:#7ee787;font-size:1.2rem;margin:28px 0 12px}
+  h4{color:#d2a8ff;font-size:1rem;margin:20px 0 8px}
+  p{margin:8px 0}
+  a{color:#58a6ff;text-decoration:none}
+  a:hover{text-decoration:underline}
+  .header-info{background:#161b22;border:1px solid #30363d;border-radius:8px;padding:16px 20px;margin:16px 0}
+  .header-info p{margin:4px 0;font-size:0.95rem}
+  nav.toc{background:#161b22;border:1px solid #30363d;border-radius:8px;padding:16px 20px;margin:16px 0}
+  nav.toc h3{color:#58a6ff;margin:0 0 12px;font-size:1.1rem}
+  nav.toc ul{list-style:none;padding-left:0}
+  nav.toc ul li{margin:4px 0}
+  nav.toc ul li a{color:#7ee787;font-size:0.93rem}
+  nav.toc ul li a:hover{color:#58a6ff}
+  nav.toc ul ul{padding-left:20px}
+  nav.toc ul ul li a{color:#c9d1d9;font-size:0.88rem}
+  pre{background:#0d1117;border:1px solid #30363d;border-radius:6px;padding:14px 16px;overflow-x:auto;margin:10px 0;font-size:0.85rem;font-family:'Consolas','Courier New',monospace;color:#e6edf3}
+  pre .kw{color:#ff7b72}
+  pre .fn{color:#d2a8ff}
+  pre .str{color:#a5d6ff}
+  pre .cm{color:#8b949e;font-style:italic}
+  pre .num{color:#79c0ff}
+  pre .op{color:#ff7b72}
+  code{background:#161b22;border-radius:3px;padding:2px 6px;font-size:0.88rem;color:#f0f6fc}
+  pre code{background:transparent;padding:0;border-radius:0}
+  table{width:100%;border-collapse:collapse;margin:12px 0;font-size:0.92rem}
+  th,td{border:1px solid #30363d;padding:8px 12px;text-align:left}
+  th{background:#161b22;color:#7ee787;font-weight:600}
+  td{background:#0d1117}
+  tr:hover td{background:#161b22}
+  ul,ol{margin:8px 0;padding-left:24px}
+  li{margin:4px 0}
+  .highlight{background:#161b22;border-left:4px solid #58a6ff;padding:12px 16px;margin:12px 0;border-radius:0 6px 6px 0}
+  .highlight-green{border-left-color:#7ee787}
+  .highlight-red{border-left-color:#ff7b72}
+  .badge{display:inline-block;background:#1f6feb;color:#fff;border-radius:12px;padding:1px 10px;font-size:0.78rem;font-weight:600}
+  .footer{text-align:center;border-top:1px solid #30363d;padding:20px 0;margin-top:40px;font-size:0.88rem;color:#8b949e}
+  .section-number{color:#7ee787;font-weight:700;margin-right:6px}
+  .video-timing{color:#d29922;font-size:0.85rem;font-family:monospace}
+  .cell-card{background:#161b22;border:1px solid #30363d;border-radius:8px;padding:16px 20px;margin:16px 0}
+  .cell-card h4{color:#58a6ff;margin:0 0 8px}
+  .cell-card .cell-label{font-size:0.78rem;color:#8b949e;text-transform:uppercase;letter-spacing:0.5px}
+  .cell-card .tujuan{color:#7ee787;font-weight:600;margin:6px 0}
+  .cell-card .output-info{background:#0d1117;border:1px solid #30363d;border-radius:4px;padding:8px 12px;margin:8px 0;font-size:0.88rem;color:#a5d6ff}
+  hr{border:0;border-top:1px solid #30363d;margin:24px 0}
+  img{max-width:100%;border-radius:6px;border:1px solid #30363d;margin:8px 0}
+  .metric-value{color:#7ee787;font-size:1.1rem;font-weight:700}
+  .youtube-script{background:#161b22;border:1px solid #30363d;border-radius:8px;padding:16px 20px;margin:12px 0}
+  .youtube-script p{margin:6px 0}
+  .youtube-script ol{margin:4px 0 4px 20px}
+  .youtube-script ol li{margin:2px 0}
+  @media(max-width:768px){
+    .container{padding:12px 16px}
+    h1{font-size:1.5rem}
+    h2{font-size:1.25rem}
+    table{font-size:0.82rem}
+    th,td{padding:6px 8px}
+  }
+</style>
+</head>
+<body>
+<div class="container">
+
+<header>
+  <h1>UAS Pengolahan Citra Digital — Klasifikasi 45 Spesies Mamalia</h1>
+  <div class="header-info">
+    <p><strong>Mata Kuliah:</strong> Pengolahan Citra Digital / 3 SKS (CS20-3403)</p>
+    <p><strong>Program Studi:</strong> Ilmu Komputer</p>
+    <p><strong>Dosen Pengampu:</strong> Abd. Chairul Fauzan, M.Kom.</p>
+    <p><strong>Dokumentasi:</strong> Panduan Video YouTube &amp; Dokumentasi Proyek Lengkap</p>
+  </div>
+</header>
+
+<nav class="toc" id="daftar-isi">
+  <h3>Daftar Isi</h3>
+  <ul>
+    <li><a href="#bab-a">A — Struktur Folder &amp; File</a></li>
+    <li><a href="#bab-b">B — Jawaban Soal UAS (5 Soal)</a>
+      <ul>
+        <li><a href="#soal-1">Soal 1: Dataset dan Akuisisi Citra</a></li>
+        <li><a href="#soal-2">Soal 2: Representasi Citra Digital</a></li>
+        <li><a href="#soal-3">Soal 3: Preprocessing (7 Teknik)</a></li>
+        <li><a href="#soal-4">Soal 4: Algoritma Machine Learning</a></li>
+        <li><a href="#soal-5">Soal 5: Hasil dan Analisis</a></li>
+      </ul>
+    </li>
+    <li><a href="#bab-c">C — Penjelasan Kode per Cell (UAS_Klasifikasi_Mamalia.ipynb)</a></li>
+    <li><a href="#bab-d">D — Penjelasan Kode per Cell (test.ipynb)</a></li>
+    <li><a href="#bab-e">E — Detail Model &amp; Algoritma</a></li>
+    <li><a href="#bab-f">F — Panduan Video YouTube (7–10 menit)</a></li>
+  </ul>
+</nav>
+
+<!-- ===== BAB A ===== -->
+<h2 id="bab-a"><span class="section-number">BAB A</span> Struktur Folder &amp; File</h2>
+<p>Berikut adalah struktur folder dan file dalam proyek ini beserta fungsi masing-masing:</p>
+<table>
+  <tr><th style="width:30%">Nama File / Folder</th><th>Penjelasan</th></tr>
+  <tr><td><code>mammals/</code></td><td>Folder dataset dari Kaggle — <em>Mammals Image Classification Dataset - 45 Animals</em> (asaniczka). Berisi 45 sub-folder (satu per spesies) dengan total <strong>13.751 gambar JPG</strong>. Setiap sub-folder diberi nama spesies (contoh: <code>african_elephant/</code>, <code>polar_bear/</code>).</td></tr>
+  <tr><td><code>test_images/</code></td><td>Folder untuk menyimpan gambar-gambar baru di luar dataset yang akan diuji. Pengguna meletakkan file JPG/PNG di sini untuk diklasifikasikan oleh model.</td></tr>
+  <tr><td><code>test_results/</code></td><td>Folder tempat menyimpan hasil prediksi dalam format PNG. Dihasilkan oleh <code>test.ipynb</code>. Setiap file berisi gambar uji beserta label prediksi dan confidence score.</td></tr>
+  <tr><td><code>UAS_Klasifikasi_Mamalia.ipynb</code></td><td>Notebook Jupyter utama yang berisi seluruh proses: eksplorasi dataset, preprocessing, pembangunan model CNN (ResNet-18), training 15 epoch, evaluasi, visualisasi, dan penyimpanan model. Menjawab 5 soal UAS.</td></tr>
+  <tr><td><code>test.ipynb</code></td><td>Notebook untuk inference pada gambar baru. Memuat model dari <code>best_mammal_model.pth</code>, menjalankan prediksi, menampilkan hasil, dan menyimpannya ke <code>test_results/</code>.</td></tr>
+  <tr><td><code>best_mammal_model.pth</code></td><td>File bobot (weights) model terbaik yang disimpan saat training. Akurasi test <strong>87.98%</strong>. Digunakan oleh <code>test.ipynb</code> dan fungsi <code>predict_mammal()</code>.</td></tr>
+  <tr><td><code>class_names.json</code></td><td>File JSON berisi 45 nama spesies mamalia. Digunakan saat inference untuk menerjemahkan index output model (0-44) menjadi nama spesies.</td></tr>
+  <tr><td><code>soal.md</code></td><td>File teks soal UAS yang diberikan dosen pengampu.</td></tr>
+  <tr><td><code>index.html</code></td><td>File dokumentasi lengkap ini — penjelasan proyek, jawaban soal, panduan kode, dan skrip video YouTube.</td></tr>
+</table>
+
+<!-- ===== BAB B ===== -->
+<h2 id="bab-b"><span class="section-number">BAB B</span> Jawaban Soal UAS (5 Soal)</h2>
+
+<h3 id="soal-1">Soal 1 (Bobot 20%) — Dataset dan Akuisisi Citra</h3>
+<table>
+  <tr><th style="width:22%">Aspek</th><th>Detail</th></tr>
+  <tr><td>Nama Dataset</td><td><strong>Mammals Image Classification Dataset - 45 Animals</strong></td></tr>
+  <tr><td>Sumber</td><td>Kaggle — <strong>asaniczka</strong> (<a href="https://www.kaggle.com/datasets/asaniczka/mammals-image-classification-dataset-45-animals" target="_blank">Link Dataset</a>)</td></tr>
+  <tr><td>Tujuan</td><td>Klasifikasi 45 spesies mamalia berdasarkan gambar untuk riset dan pembelajaran <em>image classification</em></td></tr>
+  <tr><td>Jumlah Citra</td><td><strong>13.751</strong> gambar JPG</td></tr>
+  <tr><td>Jumlah Kelas</td><td><strong>45</strong> spesies mamalia</td></tr>
+  <tr><td>Rata-rata per Kelas</td><td>~305.6 gambar</td></tr>
+  <tr><td>Kelas Tersedikit</td><td><code>vicuna</code> — 215 gambar</td></tr>
+  <tr><td>Kelas Terbanyak</td><td><code>polar_bear</code> — 356 gambar</td></tr>
+  <tr><td>Daftar Lengkap</td><td>african_elephant, alpaca, american_bison, anteater, arctic_fox, armadillo, baboon, badger, blue_whale, brown_bear, camel, dolphin, giraffe, groundhog, highland_cattle, horse, jackal, kangaroo, koala, manatee, mongoose, mountain_goat, opossum, orangutan, otter, polar_bear, porcupine, red_panda, rhinoceros, sea_lion, seal, snow_leopard, squirrel, sugar_glider, tapir, vampire_bat, vicuna, walrus, warthog, water_buffalo, weasel, wildebeest, wombat, yak, zebra</td></tr>
+</table>
+<p><strong>Contoh Citra:</strong> Di notebook, 9 kelas acak ditampilkan (grid 3&times;3) sebagai contoh visual dari dataset. Dataset ini dipilih karena jumlah kelas yang banyak dengan variasi latar, sudut pandang, dan pencahayaan beragam.</p>
+
+<h3 id="soal-2">Soal 2 (Bobot 20%) — Representasi Citra Digital</h3>
+<table>
+  <tr><th style="width:18%">Aspek</th><th>PIL (Pillow)</th><th>OpenCV (cv2)</th></tr>
+  <tr><td>Cara Membaca</td><td><code>Image.open()</code></td><td><code>cv2.imread()</code></td></tr>
+  <tr><td>Urutan Channel</td><td><strong>RGB</strong> (Red-Green-Blue)</td><td><strong>BGR</strong> (Blue-Green-Red)</td></tr>
+  <tr><td>Hasil Output</td><td>PIL Image &rarr; numpy array</td><td>numpy array langsung</td></tr>
+  <tr><td>Shape Array</td><td>(256, 256, 3)</td><td>(256, 256, 3)</td></tr>
+  <tr><td>Tipe Data</td><td>uint8 (0-255)</td><td>uint8 (0-255)</td></tr>
+</table>
+<p><strong>Representasi dalam memori:</strong> Citra digital direpresentasikan sebagai <strong>array 3 dimensi</strong> dengan ukuran (Tinggi &times; Lebar &times; Channel). Untuk citra RGB, 3 channel adalah Merah (R), Hijau (G), Biru (B). Setiap pixel menyimpan intensitas 0-255.</p>
+<p><strong>Visualisasi:</strong> Channel R, G, B ditampilkan terpisah dalam skala grayscale untuk melihat kontribusi masing-masing channel. Citra contoh berukuran 256&times;256 pixel dengan format JPG.</p>
+
+<h3 id="soal-3">Soal 3 (Bobot 30%) — Preprocessing / Pengolahan Citra</h3>
+<h4>Tabel 7 Teknik Preprocessing</h4>
+<table>
+  <tr><th>No</th><th>Teknik</th><th>Fungsi</th><th>Alasan Penggunaan</th></tr>
+  <tr><td>1</td><td><strong>Resize</strong> (160&times;160)</td><td>Menyamakan dimensi semua citra ke ukuran tetap</td><td>CNN membutuhkan input dimensi seragam; dataset memiliki ukuran bervariasi</td></tr>
+  <tr><td>2</td><td><strong>Grayscale</strong></td><td>Konversi 3 channel (RGB) ke 1 channel (intensitas keabuan)</td><td>Menyederhanakan untuk operasi berbasis intensitas (thresholding, edge detection)</td></tr>
+  <tr><td>3</td><td><strong>Normalisasi Pixel</strong> (0-255 &rarr; 0-1)</td><td>Menskalakan nilai pixel ke rentang lebih kecil</td><td>Mempercepat dan menstabilkan training neural network</td></tr>
+  <tr><td>4</td><td><strong>Gaussian Blur</strong> (kernel 7&times;7)</td><td>Menghaluskan citra, mereduksi noise</td><td>Mengurangi noise frekuensi tinggi yang mengganggu ekstraksi fitur</td></tr>
+  <tr><td>5</td><td><strong>Edge Detection Canny</strong></td><td>Mendeteksi tepi/garis batas objek</td><td>Membantu memahami bentuk siluet hewan (ciri pembeda antar spesies)</td></tr>
+  <tr><td>6</td><td><strong>Segmentasi Otsu</strong></td><td>Memisahkan foreground dari background</td><td>Metode Otsu menentukan threshold optimal dari histogram secara otomatis</td></tr>
+  <tr><td>7</td><td><strong>Ekstraksi Fitur HOG</strong></td><td>Mengekstrak vektor fitur gradien (2916 dimensi)</td><td>Representasi bentuk secara numerik; sebagai pembanding fitur otomatis CNN</td></tr>
+</table>
+
+<h4>Preprocessing untuk Training Model</h4>
+<p>Dari 7 teknik di atas, pipeline training menggunakan:</p>
+<ol>
+  <li><strong>Resize ke 160&times;160</strong> — seragamkan dimensi</li>
+  <li><strong>Normalisasi ImageNet</strong> — mean=[0.485, 0.456, 0.406], std=[0.229, 0.224, 0.225]</li>
+  <li><strong>Augmentasi Data</strong> — RandomHorizontalFlip (p=0.5) + RandomRotation (&plusmn;15&deg;)</li>
+</ol>
+<p>Citra tetap <strong>RGB berwarna</strong> (3 channel) karena CNN belajar mengekstrak fitur otomatis dari data. Informasi warna penting untuk membedakan spesies.</p>
+
+<h3 id="soal-4">Soal 4 (Bobot 15%) — Algoritma Machine Learning</h3>
+<table>
+  <tr><th style="width:22%">Aspek</th><th>Detail</th></tr>
+  <tr><td>Nama Algoritma</td><td><strong>Convolutional Neural Network (CNN)</strong> + <strong>Transfer Learning</strong> — arsitektur <strong>ResNet-18</strong> pretrained ImageNet</td></tr>
+  <tr><td>Fungsi pada Citra</td><td>Lapisan konvolusi mengekstrak fitur bertingkat: layer awal &rarr; tepi sederhana, layer tengah &rarr; tekstur &amp; pola, layer akhir &rarr; bentuk kompleks (wajah, tubuh hewan)</td></tr>
+  <tr><td>Fine-tuning</td><td>Layer1-3 dibekukan (<em>frozen</em>). Layer4 + FC layer baru dilatih ulang. 75.2% parameter di-train (8.4 juta dari 11.2 juta)</td></tr>
+  <tr><td>Alur Prediksi</td><td>Citra &rarr; ResNet-18 &rarr; ekstraksi fitur &rarr; flatten &rarr; FC layer (45 neuron) &rarr; Softmax &rarr; probabilitas &rarr; kelas tertinggi = prediksi</td></tr>
+  <tr><td>Loss Function</td><td><strong>CrossEntropyLoss</strong> — menggabungkan LogSoftmax + NLLLoss, cocok untuk klasifikasi multi-kelas</td></tr>
+  <tr><td>Optimizer</td><td><strong>Adam</strong> (lr=0.001) — adaptive learning rate dengan momentum</td></tr>
+  <tr><td>LR Scheduler</td><td><strong>StepLR</strong> (step_size=5, gamma=0.5) — learning rate turun 50% setiap 5 epoch</td></tr>
+</table>
+<div class="highlight">
+  <p><strong>Mengapa Transfer Learning?</strong> Dataset hanya 13.751 gambar. Training CNN dari awal berisiko overfitting. Bobot pretrained ImageNet (1.2 juta gambar, 1000 kelas) sudah memiliki pengetahuan fitur visual dasar — cukup diadaptasi ke domain mamalia.</p>
+</div>
+
+<h3 id="soal-5">Soal 5 (Bobot 15%) — Hasil dan Analisis</h3>
+<table>
+  <tr><th style="width:22%">Aspek</th><th>Detail</th></tr>
+  <tr><td>Input yang Diuji</td><td>Data test (15% dari total) = <strong>2.063 citra</strong>. Stratified split (proporsi kelas terjaga). Belum pernah dilihat model selama training.</td></tr>
+  <tr><td>Output Program</td><td>Nama spesies + confidence score (probabilitas softmax). Classification report (precision, recall, F1 per kelas). Confusion matrix 45&times;45. Contoh prediksi visual.</td></tr>
+  <tr><td><strong>Akurasi Test</strong></td><td><span class="metric-value">87.98%</span></td></tr>
+  <tr><td>Akurasi Validasi Terbaik</td><td>89.19% (epoch ke-14)</td></tr>
+  <tr><td>Rata-rata F1-Score</td><td>~0.88 (weighted average)</td></tr>
+  <tr><td>Total Waktu Training</td><td>182.4 menit (~3 jam) di CPU</td></tr>
+</table>
+<p><strong>Visualisasi:</strong> 12 contoh prediksi acak ditampilkan dalam grid. <span style="color:#7ee787">Hijau = prediksi benar</span>, <span style="color:#ff7b72">Merah = prediksi salah</span>. Dilengkapi label aktual, prediksi, dan confidence.</p>
+<div class="highlight highlight-green">
+  <p><strong>Kesimpulan:</strong> Model CNN berbasis transfer learning (ResNet-18) berhasil mengklasifikasikan 45 spesies mamalia dengan akurasi test <strong>87.98%</strong> — kategori <strong>"sangat baik"</strong>. Preprocessing (resize, normalisasi, augmentasi) membantu standarisasi input. Pendekatan transfer learning memungkinkan pelatihan efisien dengan dataset terbatas.</p>
+</div>
+
+<!-- ===== BAB C ===== -->
+<h2 id="bab-c"><span class="section-number">BAB C</span> Penjelasan Kode per Cell — UAS_Klasifikasi_Mamalia.ipynb</h2>
+<p>Penjelasan setiap cell dalam notebook utama, disusun berurutan.</p>
+
+<div class="cell-card">
+  <div class="cell-label">Markdown — Cell 0</div>
+  <h4>Judul, Identitas, dan Referensi</h4>
+  <p class="tujuan">Tujuan: Memberikan identitas notebook (judul, nama, dosen, mata kuliah) dan referensi dataset Kaggle serta kode inspirasi dari Matthew Jansen.</p>
+</div>
+
+<div class="cell-card">
+  <div class="cell-label">Markdown — Cell 1</div>
+  <h4>Petunjuk Instalasi Dependency</h4>
+  <p class="tujuan">Tujuan: Panduan instalasi library yang dibutuhkan untuk pertama kali menjalankan notebook.</p>
+</div>
+
+<div class="cell-card">
+  <div class="cell-label">Kode — Cell 2</div>
+  <h4>Instalasi Library</h4>
+  <p class="tujuan">Tujuan: Menginstal PyTorch, torchvision, numpy, opencv, pillow, scikit-learn, scikit-image, tqdm, matplotlib, seaborn, pandas.</p>
+  <p>Baris perintah dikomentari (<code>#</code>) karena library sudah terinstal. Jika dijalankan, menggunakan <code>pip install</code> setiap library. Setelah selesai, restart kernel diperlukan.</p>
+  <p class="output-info">Output: "Selesai instalasi. Silakan RESTART KERNEL sebelum melanjutkan ke sel berikutnya."</p>
+</div>
+
+<div class="cell-card">
+  <div class="cell-label">Markdown — Cell 3</div>
+  <h4>Catatan GPU/CPU</h4>
+  <p class="tujuan">Tujuan: Informasi bahwa notebook bisa jalan di CPU (laptop biasa) atau GPU (NVIDIA CUDA) dan bahwa training di CPU lebih lambat.</p>
+</div>
+
+<div class="cell-card">
+  <div class="cell-label">Markdown — Cell 4</div>
+  <h4>Header Konfigurasi</h4>
+  <p class="tujuan">Tujuan: Menandai dimulainya bagian konfigurasi utama.</p>
+</div>
+
+<div class="cell-card">
+  <div class="cell-label">Kode — Cell 5</div>
+  <h4>Import Library &amp; Parameter Global</h4>
+  <p class="tujuan">Tujuan: Import semua library dan definisi parameter training.</p>
+  <pre><code>import os, random, json, time, warnings
+import numpy as np
+import matplotlib.pyplot as plt
+import seaborn as sns
+import cv2
+from PIL import Image
+import torch
+import torch.nn as nn
+from torch.utils.data import DataLoader, Subset
+from torchvision import datasets, transforms, models
+from sklearn.model_selection import train_test_split
+from sklearn.metrics import classification_report, confusion_matrix, accuracy_score
+from skimage.feature import hog
+from tqdm.auto import tqdm
+
+DATA_DIR = "mammals"
+IMG_SIZE = 160
+BATCH_SIZE = 32
+EPOCHS = 15
+LR = 1e-3
+SEED = 42
+random.seed(SEED)
+np.random.seed(SEED)
+torch.manual_seed(SEED)
+DEVICE = torch.device("cuda" if torch.cuda.is_available() else "cpu")</code></pre>
+  <p><strong>Penjelasan:</strong> <code>os</code> — akses file sistem. <code>random</code> — sampling acak. <code>json</code> — baca/tulis JSON. <code>time</code> — timing. <code>numpy</code> — array numerik. <code>matplotlib.pyplot</code> — visualisasi. <code>seaborn</code> — heatmap. <code>cv2</code> — OpenCV. <code>PIL.Image</code> — baca citra. <code>torch</code> — PyTorch. <code>nn</code> — neural network modules. <code>DataLoader, Subset</code> — data handling. <code>datasets, transforms, models</code> — torchvision. <code>train_test_split</code> — stratified split. <code>classification_report, confusion_matrix, accuracy_score</code> — metrik evaluasi. <code>hog</code> — HOG feature extraction. <code>tqdm</code> — progress bar.</p>
+  <p>Parameter: DATA_DIR="mammals", IMG_SIZE=160, BATCH_SIZE=32, EPOCHS=15, LR=0.001, SEED=42. DEVICE otomatis CPU atau CUDA. Seed ditetapkan untuk reproducibility.</p>
+  <p class="output-info">Output: "Menggunakan device: cpu" + "Folder dataset 'mammals' ditemukan."</p>
+</div>
+
+<div class="cell-card">
+  <div class="cell-label">Markdown — Cell 6</div>
+  <h4>Soal 1 — Dataset dan Akuisisi Citra</h4>
+  <p class="tujuan">Tujuan: Menjawab Soal 1 bagian 1-2 (nama, sumber, tujuan dataset).</p>
+</div>
+
+<div class="cell-card">
+  <div class="cell-label">Kode — Cell 7</div>
+  <h4>Menghitung Jumlah Kelas dan Citra</h4>
+  <p class="tujuan">Tujuan: Membaca folder dataset, menghitung jumlah citra per kelas, menampilkan statistik.</p>
+  <pre><code>class_names = sorted([d for d in os.listdir(DATA_DIR)
+                     if os.path.isdir(os.path.join(DATA_DIR, d))])
+VALID_EXT = (".jpg", ".jpeg", ".png", ".bmp", ".webp")
+counts = {}
+for c in class_names:
+    folder = os.path.join(DATA_DIR, c)
+    n = len([f for f in os.listdir(folder) if f.lower().endswith(VALID_EXT)])
+    counts[c] = n
+total_images = sum(counts.values())</code></pre>
+  <p><code>os.listdir(DATA_DIR)</code> — daftar semua entri di folder mammals. Filter hanya folder dengan <code>isdir()</code>. Urutkan alfabet. <code>VALID_EXT</code> — ekstensi file gambar yang valid. Loop tiap kelas: hitung file gambar di sub-folder. Simpan ke dictionary <code>counts</code>. Tampilkan statistik dan daftar 45 kelas.</p>
+  <p class="output-info">Output: 45 kelas, 13.751 total citra, rata-rata 305.6 per kelas, vicuna (215) paling sedikit, polar_bear (356) paling banyak.</p>
+</div>
+
+<div class="cell-card">
+  <div class="cell-label">Kode — Cell 8</div>
+  <h4>Bar Chart Distribusi Citra</h4>
+  <p class="tujuan">Tujuan: Visualisasi distribusi data dengan bar chart untuk melihat ketidakseimbangan kelas.</p>
+  <pre><code>plt.figure(figsize=(14, 6))
+plt.bar(counts.keys(), counts.values(), color="steelblue")
+plt.xticks(rotation=90)
+plt.ylabel("Jumlah citra")
+plt.title("Distribusi Jumlah Citra per Kelas (Spesies Mamalia)")
+plt.tight_layout()
+plt.show()</code></pre>
+  <p><code>plt.bar()</code> — diagram batang dengan sumbu X = nama kelas (diputar 90&deg;), sumbu Y = jumlah citra.</p>
+  <p class="output-info">Output: Bar chart 45 batang biru (215-356 citra per kelas).</p>
+</div>
+
+<div class="cell-card">
+  <div class="cell-label">Kode — Cell 9</div>
+  <h4>Contoh Citra dari 9 Kelas</h4>
+  <p class="tujuan">Tujuan: Menampilkan 9 gambar acak sebagai contoh visual dataset.</p>
+  <pre><code>sample_classes = random.sample(class_names, 9)
+plt.figure(figsize=(12, 12))
+for i, c in enumerate(sample_classes, 1):
+    files = [f for f in os.listdir(os.path.join(DATA_DIR, c)) if f.lower().endswith(VALID_EXT)]
+    img_path = os.path.join(DATA_DIR, c, random.choice(files))
+    img = Image.open(img_path).convert("RGB")
+    plt.subplot(3, 3, i)
+    plt.imshow(img)
+    plt.title(c)
+    plt.axis("off")
+plt.suptitle("Contoh Citra dari Dataset (9 Kelas Acak)")
+plt.tight_layout()
+plt.show()</code></pre>
+  <p><code>random.sample()</code> — pilih 9 kelas acak. Loop: pilih file gambar acak dari tiap kelas, buka dengan PIL, tampilkan di subplot 3&times;3.</p>
+  <p class="output-info">Output: Grid 3&times;3 contoh citra mamalia dari 9 kelas acak.</p>
+</div>
+
+<div class="cell-card">
+  <div class="cell-label">Markdown — Cell 10</div>
+  <h4>Soal 2 — Representasi Citra Digital</h4>
+  <p class="tujuan">Tujuan: Penjelasan cara baca citra, format, ukuran, dan representasi array.</p>
+</div>
+
+<div class="cell-card">
+  <div class="cell-label">Kode — Cell 11</div>
+  <h4>Membaca Citra: PIL vs OpenCV</h4>
+  <p class="tujuan">Tujuan: Demonstrasi perbedaan representasi PIL (RGB) dan OpenCV (BGR).</p>
+  <pre><code>img_pil = Image.open(sample_path).convert("RGB")
+img_array = np.array(img_pil)
+print("[PIL] Ukuran:", img_pil.size)
+print("[PIL] Shape:", img_array.shape)
+print("[PIL] dtype:", img_array.dtype)
+print("[PIL] Nilai pixel (0,0) R,G,B:", img_array[0, 0])
+print("[PIL] Rentang nilai: min =", img_array.min(), ", max =", img_array.max())
+
+img_cv = cv2.imread(sample_path)
+print("[OpenCV] Shape:", img_cv.shape)
+print("[OpenCV] Nilai pixel (0,0) B,G,R:", img_cv[0, 0])</code></pre>
+  <p><code>Image.open().convert("RGB")</code> — baca dengan PIL, konversi ke RGB. <code>np.array()</code> — konversi ke numpy array. Tampilkan shape (256,256,3), dtype uint8, nilai pixel di (0,0), rentang min/max. <code>cv2.imread()</code> — baca dengan OpenCV (BGR). Tampilkan shape dan nilai pixel.</p>
+  <p class="output-info">Output: Shape (256,256,3), dtype uint8, nilai pixel 0-248. OpenCV BGR: [216 166 90] vs PIL RGB: [90 166 216].</p>
+</div>
+
+<div class="cell-card">
+  <div class="cell-label">Kode — Cell 12</div>
+  <h4>Visualisasi Channel R, G, B</h4>
+  <p class="tujuan">Tujuan: Menampilkan citra asli dan channel Red, Green, Blue terpisah.</p>
+  <pre><code>R, G, B = img_array[:, :, 0], img_array[:, :, 1], img_array[:, :, 2]
+fig, axes = plt.subplots(1, 4, figsize=(16, 4))
+axes[0].imshow(img_array);       axes[0].set_title("Citra Asli (RGB)")
+axes[1].imshow(R, cmap="Reds");  axes[1].set_title("Channel R")
+axes[2].imshow(G, cmap="Greens"); axes[2].set_title("Channel G")
+axes[3].imshow(B, cmap="Blues"); axes[3].set_title("Channel B")</code></pre>
+  <p>Slice array untuk memisahkan channel: <code>[:,:,0]</code> = Red, <code>[:,:,1]</code> = Green, <code>[:,:,2]</code> = Blue. Tampilkan dengan colormap sesuai warna channel.</p>
+  <p class="output-info">Output: Grid 1&times;4: citra RGB + 3 channel terpisah.</p>
+</div>
+
+<div class="cell-card">
+  <div class="cell-label">Markdown — Cell 13</div>
+  <h4>Soal 3 — Tabel 7 Teknik Preprocessing</h4>
+  <p class="tujuan">Tujuan: Menampilkan tabel teoritis 7 teknik preprocessing.</p>
+</div>
+
+<div class="cell-card">
+  <div class="cell-label">Kode — Cell 14</div>
+  <h4>Implementasi 7 Teknik Preprocessing</h4>
+  <p class="tujuan">Tujuan: Menerapkan 7 teknik preprocessing pada satu citra contoh dan menampilkan hasil numerik.</p>
+  <pre><code># 1. Resize
+resized = cv2.resize(img_cv, (IMG_SIZE, IMG_SIZE))
+
+# 2. Grayscale
+gray = cv2.cvtColor(resized, cv2.COLOR_BGR2GRAY)
+
+# 3. Normalisasi pixel
+normalized = resized.astype(np.float32) / 255.0
+
+# 4. Filtering (Gaussian Blur)
+blurred = cv2.GaussianBlur(resized, (7, 7), 0)
+
+# 5. Edge Detection (Canny)
+edges = cv2.Canny(gray, threshold1=100, threshold2=200)
+
+# 6. Segmentasi (Otsu Thresholding)
+_, segmented = cv2.threshold(gray, 0, 255, cv2.THRESH_BINARY + cv2.THRESH_OTSU)
+
+# 7. Ekstraksi Fitur (HOG)
+from skimage.feature import hog
+hog_features, hog_image = hog(gray, orientations=9, pixels_per_cell=(16,16),
+                               cells_per_block=(2,2), visualize=True)</code></pre>
+  <p><strong>Penjelasan per teknik:</strong> (1) <code>cv2.resize()</code> — ubah ukuran ke 160&times;160. (2) <code>cv2.cvtColor(COLOR_BGR2GRAY)</code> — 3 channel jadi 1. (3) <code>astype(float32)/255.0</code> — skala 0-1. (4) <code>GaussianBlur(kernel=(7,7))</code> — filter penghalusan. (5) <code>Canny(threshold1=100, threshold2=200)</code> — deteksi tepi. (6) <code>threshold(..., THRESH_BINARY+THRESH_OTSU)</code> — segmentasi otomatis. (7) <code>hog(orientations=9, pixels_per_cell=(16,16), cells_per_block=(2,2))</code> — HOG 2916 dimensi.</p>
+  <p class="output-info">Output: "1. Resize: (256, 256) -> (160, 160)" ... "7. HOG: vektor fitur berdimensi 2916"</p>
+</div>
+
+<div class="cell-card">
+  <div class="cell-label">Kode — Cell 15</div>
+  <h4>Visualisasi Grid Preprocessing</h4>
+  <p class="tujuan">Tujuan: Menampilkan hasil 6 preprocessing dalam grid visual 2&times;3.</p>
+  <p>Grid menampilkan: (1) Resize, (2) Grayscale, (3) Gaussian Blur, (4) Canny Edge, (5) Otsu Segmentation, (6) HOG. Satu panel lagi (Normalisasi) ditampilkan terpisah di cell berikutnya.</p>
+  <p class="output-info">Output: Grid 2&times;3 panel preprocessing.</p>
+</div>
+
+<div class="cell-card">
+  <div class="cell-label">Kode — Cell 16</div>
+  <h4>Histogram Normalisasi Pixel</h4>
+  <p class="tujuan">Tujuan: Membandingkan distribusi intensitas pixel sebelum (0-255) dan sesudah normalisasi (0-1).</p>
+  <p>Dua histogram berdampingan dengan 50 bin. Bentuk distribusi identik, hanya skala sumbu X berbeda. Membuktikan normalisasi mempertahankan pola distribusi asli.</p>
+  <p class="output-info">Output: Dua histogram (sebelum &amp; sesudah normalisasi).</p>
+</div>
+
+<div class="cell-card">
+  <div class="cell-label">Markdown — Cell 17</div>
+  <h4>Preprocessing untuk Training</h4>
+  <p class="tujuan">Tujuan: Menjelaskan preprocessing yang benar-benar dipakai training (resize, normalisasi ImageNet, augmentasi).</p>
+</div>
+
+<div class="cell-card">
+  <div class="cell-label">Markdown — Cell 18</div>
+  <h4>Soal 4 — Algoritma CNN + Transfer Learning</h4>
+  <p class="tujuan">Tujuan: Penjelasan algoritma CNN, ResNet-18, fine-tuning, hubungan dengan pengenalan objek.</p>
+</div>
+
+<div class="cell-card">
+  <div class="cell-label">Kode — Cell 19</div>
+  <h4>Transformasi Data</h4>
+  <p class="tujuan">Tujuan: Mendefinisikan pipeline transformasi untuk training (augmentasi) dan evaluasi (tanpa augmentasi).</p>
+  <pre><code>IMAGENET_MEAN = [0.485, 0.456, 0.406]
+IMAGENET_STD  = [0.229, 0.224, 0.225]
+
+train_transform = transforms.Compose([
+    transforms.Resize((IMG_SIZE, IMG_SIZE)),
+    transforms.RandomHorizontalFlip(),
+    transforms.RandomRotation(15),
+    transforms.ToTensor(),
+    transforms.Normalize(IMAGENET_MEAN, IMAGENET_STD),
+])
+
+eval_transform = transforms.Compose([
+    transforms.Resize((IMG_SIZE, IMG_SIZE)),
+    transforms.ToTensor(),
+    transforms.Normalize(IMAGENET_MEAN, IMAGENET_STD),
+])</code></pre>
+  <p><code>transforms.Compose</code> — merangkai beberapa transformasi. <code>Resize(160,160)</code> — seragamkan ukuran. <code>RandomHorizontalFlip(p=0.5)</code> — augmentasi flip. <code>RandomRotation(15)</code> — rotasi acak &plusmn;15&deg;. <code>ToTensor()</code> — konversi PIL/tensor + scaling [0,1]. <code>Normalize(mean, std)</code> — standarisasi dengan statistik ImageNet.</p>
+  <p class="output-info">Output: Menampilkan objek transformasi training dan evaluasi.</p>
+</div>
+
+<div class="cell-card">
+  <div class="cell-label">Kode — Cell 20</div>
+  <h4>Split Dataset (Train/Val/Test)</h4>
+  <p class="tujuan">Tujuan: Membagi dataset menjadi 70% train, 15% validation, 15% test dengan stratified split.</p>
+  <pre><code>base_dataset = datasets.ImageFolder(DATA_DIR)
+targets = [s[1] for s in base_dataset.samples]
+train_idx, temp_idx = train_test_split(all_idx, test_size=0.30,
+                                        stratify=targets, random_state=SEED)
+val_idx, test_idx = train_test_split(temp_idx, test_size=0.50,
+                                      stratify=temp_targets, random_state=SEED)
+
+train_dataset = Subset(train_full, train_idx)  # 9625
+val_dataset   = Subset(eval_full, val_idx)      # 2063
+test_dataset  = Subset(eval_full, test_idx)     # 2063</code></pre>
+  <p><code>ImageFolder</code> — membaca dataset berlabel dari struktur folder. <code>train_test_split(stratify=targets)</code> — split stratified: proporsi kelas sama di train dan temporary. Split temporary (50/50) jadi val dan test. <code>Subset</code> — subset dataset dengan indeks tertentu. <code>DataLoader</code> — batch iterator untuk training.</p>
+  <p class="output-info">Output: Train: 9625, Validation: 2063, Test: 2063.</p>
+</div>
+
+<div class="cell-card">
+  <div class="cell-label">Kode — Cell 21</div>
+  <h4>Membangun Model ResNet-18</h4>
+  <p class="tujuan">Tujuan: Membangun model CNN dengan transfer learning ResNet-18 pretrained.</p>
+  <pre><code>model = models.resnet18(weights=models.ResNet18_Weights.IMAGENET1K_V1)
+for param in model.parameters():
+    param.requires_grad = False  # freeze semua layer
+for param in model.layer4.parameters():
+    param.requires_grad = True   # unfreeze layer4
+model.fc = nn.Linear(model.fc.in_features, 45)  # ganti FC layer jadi 45 output
+model = model.to(DEVICE)</code></pre>
+  <p><code>models.resnet18(weights=IMAGENET1K_V1)</code> — load arsitektur ResNet-18 dengan bobot pretrained ImageNet. <code>requires_grad=False</code> — freeze layer agar tidak di-train. <code>layer4</code> — blok konvolusi terakhir di-unfreeze untuk fine-tuning. <code>nn.Linear(512, 45)</code> — ganti FC layer dari 1000 kelas ImageNet menjadi 45 kelas mamalia.</p>
+  <p class="output-info">Output: "Total parameter: 11,199,597. Parameter dilatih: 8,416,813 (75.2%). Kelas output: 45."</p>
+</div>
+
+<div class="cell-card">
+  <div class="cell-label">Kode — Cell 22</div>
+  <h4>Loss Function, Optimizer, Scheduler</h4>
+  <p class="tujuan">Tujuan: Mendefinisikan loss function (CrossEntropyLoss), optimizer (Adam), dan learning rate scheduler (StepLR).</p>
+  <pre><code>criterion = nn.CrossEntropyLoss()
+optimizer = torch.optim.Adam(
+    filter(lambda p: p.requires_grad, model.parameters()), lr=LR)
+scheduler = torch.optim.lr_scheduler.StepLR(optimizer, step_size=5, gamma=0.5)</code></pre>
+  <p><code>CrossEntropyLoss()</code> — menggabungkan log_softmax + nll_loss untuk klasifikasi multi-kelas. <code>Adam(lr=0.001)</code> — adaptive optimizer. <code>filter(lambda p: p.requires_grad, ...)</code> — hanya parameter yang tidak di-freeze yang di-update. <code>StepLR(step_size=5, gamma=0.5)</code> — LR turun setengah setiap 5 epoch.</p>
+  <p class="output-info">Output: "Loss function: CrossEntropyLoss()" + "Optimizer: Adam | lr = 0.001"</p>
+</div>
+
+<div class="cell-card">
+  <div class="cell-label">Markdown — Cell 23</div>
+  <h4>Soal 5 — Header Hasil</h4>
+  <p class="tujuan">Tujuan: Memulai bagian eksekusi program dan analisis hasil (Soal 5).</p>
+</div>
+
+<div class="cell-card">
+  <div class="cell-label">Kode — Cell 24</div>
+  <h4>Fungsi run_epoch</h4>
+  <p class="tujuan">Tujuan: Mendefinisikan fungsi untuk menjalankan satu epoch (training atau evaluasi).</p>
+  <pre><code>def run_epoch(model, loader, criterion, optimizer=None):
+    is_train = optimizer is not None
+    model.train() if is_train else model.eval()
+    total_loss, total_correct = 0.0, 0
+    for imgs, labels in tqdm(loader, leave=False):
+        imgs, labels = imgs.to(DEVICE), labels.to(DEVICE)
+        if is_train: optimizer.zero_grad()
+        with torch.set_grad_enabled(is_train):
+            outputs = model(imgs)
+            loss = criterion(outputs, labels)
+            if is_train:
+                loss.backward()
+                optimizer.step()
+        total_loss += loss.item() * imgs.size(0)
+        total_correct += (outputs.argmax(dim=1) == labels).sum().item()
+    return total_loss / len(loader.dataset), total_correct / len(loader.dataset)</code></pre>
+  <p><code>is_train</code> — menentukan mode. <code>model.train()/eval()</code> — set mode. <code>tqdm</code> — progress bar. <code>to(DEVICE)</code> — pindahkan ke GPU/CPU. <code>optimizer.zero_grad()</code> — reset gradien. <code>forward pass</code> → <code>loss calculation</code> → <code>backward pass</code> → <code>optimizer.step()</code> (hanya saat training). Hitung total loss dan akurasi.</p>
+</div>
+
+<div class="cell-card">
+  <div class="cell-label">Kode — Cell 25</div>
+  <h4>Training Loop (15 Epoch)</h4>
+  <p class="tujuan">Tujuan: Melatih model selama 15 epoch, menyimpan model terbaik berdasarkan akurasi validasi.</p>
+  <pre><code>best_val_acc = 0.0
+BEST_MODEL_PATH = "best_mammal_model.pth"
+start_time = time.time()
+for epoch in range(1, EPOCHS + 1):
+    train_loss, train_acc = run_epoch(model, train_loader, criterion, optimizer)
+    val_loss, val_acc = run_epoch(model, val_loader, criterion)
+    scheduler.step()
+    if val_acc > best_val_acc:
+        best_val_acc = val_acc
+        torch.save({
+            "model_state_dict": model.state_dict(),
+            "class_names": class_names,
+            "img_size": IMG_SIZE,
+            "mean": IMAGENET_MEAN, "std": IMAGENET_STD,
+        }, BEST_MODEL_PATH)
+    print(f"Epoch {epoch}/15: train_loss={train_loss:.4f} train_acc={train_acc:.4f} | val_loss={val_loss:.4f} val_acc={val_acc:.4f}")</code></pre>
+  <p>Loop 15 epoch: training &rarr; validasi &rarr; scheduler step. Jika akurasi validasi meningkat, simpan model ke file <code>.pth</code> (state_dict, class_names, img_size, mean/std untuk inference nanti).</p>
+  <p class="output-info">Output: Log training per epoch. Akurasi validasi terbaik: 89.19% (epoch 14). Total waktu: 182.4 menit.</p>
+</div>
+
+<div class="cell-card">
+  <div class="cell-label">Kode — Cell 26</div>
+  <h4>Plot Kurva Training</h4>
+  <p class="tujuan">Tujuan: Visualisasi loss dan akurasi per epoch untuk melihat progres training.</p>
+  <p>Dua subplot: (1) train loss vs validation loss, (2) train accuracy vs validation accuracy. Dengan marker, grid, dan legend. Membantu mendeteksi overfitting.</p>
+  <p class="output-info">Output: Grafik 2 panel (loss &amp; accuracy per epoch).</p>
+</div>
+
+<div class="cell-card">
+  <div class="cell-label">Kode — Cell 27</div>
+  <h4>Evaluasi Final pada Data Test</h4>
+  <p class="tujuan">Tujuan: Menguji model terbaik pada data test yang belum pernah dilihat.</p>
+  <pre><code>checkpoint = torch.load(BEST_MODEL_PATH, map_location=DEVICE, weights_only=False)
+model.load_state_dict(checkpoint["model_state_dict"])
+
+all_preds, all_labels = [], []
+with torch.no_grad():
+    for imgs, labels in tqdm(test_loader):
+        outputs = model(imgs.to(DEVICE))
+        preds = outputs.argmax(dim=1).cpu().numpy()
+        all_preds.extend(preds)
+        all_labels.extend(labels.numpy())
+
+test_accuracy = accuracy_score(all_labels, all_preds)
+print(classification_report(all_labels, all_preds, target_names=class_names))</code></pre>
+  <p><code>load_state_dict</code> — muat bobot terbaik. <code>torch.no_grad()</code> — nonaktifkan gradien (inference mode). Forward pass semua batch test. <code>argmax(dim=1)</code> — index kelas dengan probabilitas tertinggi. <code>classification_report</code> — precision, recall, F1 per kelas.</p>
+  <p class="output-info">Output: "AKURASI PADA DATA TEST: 87.98%" + tabel classification report 45 kelas.</p>
+</div>
+
+<div class="cell-card">
+  <div class="cell-label">Kode — Cell 28</div>
+  <h4>Confusion Matrix 45&times;45</h4>
+  <p class="tujuan">Tujuan: Visualisasi matriks konfusi untuk melihat pola kesalahan klasifikasi antar kelas.</p>
+  <p><code>confusion_matrix(all_labels, all_preds)</code> — matriks 45&times;45. <code>sns.heatmap()</code> — heatmap dengan warna biru. Diagonal = prediksi benar, off-diagonal = kesalahan. Sumbu X = prediksi, sumbu Y = aktual.</p>
+  <p class="output-info">Output: Heatmap confusion matrix 45&times;45.</p>
+</div>
+
+<div class="cell-card">
+  <div class="cell-label">Kode — Cell 29</div>
+  <h4>Contoh Hasil Prediksi (12 Sampel)</h4>
+  <p class="tujuan">Tujuan: Menampilkan 12 contoh prediksi (benar dan salah) dengan confidence score.</p>
+  <p>12 indeks acak dari test set. Tiap sampel: gambar + label aktual + prediksi + confidence. <span style="color:#7ee787">Hijau = benar</span>, <span style="color:#ff7b72">Merah = salah</span>.</p>
+  <p class="output-info">Output: Grid 3&times;4 contoh prediksi.</p>
+</div>
+
+<div class="cell-card">
+  <div class="cell-label">Markdown — Cell 30</div>
+  <h4>Ringkasan Soal 5</h4>
+  <p class="tujuan">Tujuan: Ringkasan bullet point jawaban Soal 5 (input, output, akurasi, kesimpulan).</p>
+</div>
+
+<div class="cell-card">
+  <div class="cell-label">Kode — Cell 31</div>
+  <h4>Kesimpulan Otomatis</h4>
+  <p class="tujuan">Tujuan: Kesimpulan berdasarkan akurasi aktual. Jika &ge;85% = "sangat baik", &ge;70% = "baik", dll.</p>
+  <p class="output-info">Output: "Model berhasil dengan akurasi 87.98% — sangat baik."</p>
+</div>
+
+<div class="cell-card">
+  <div class="cell-label">Markdown — Cell 32</div>
+  <h4>Menyimpan Model</h4>
+  <p class="tujuan">Tujuan: Informasi bahwa model sudah otomatis tersimpan saat training.</p>
+</div>
+
+<div class="cell-card">
+  <div class="cell-label">Kode — Cell 33</div>
+  <h4>Simpan class_names.json</h4>
+  <p class="tujuan">Tujuan: Menyimpan daftar 45 nama kelas ke file JSON untuk digunakan di sistem lain.</p>
+  <pre><code>with open("class_names.json", "w") as f:
+    json.dump(class_names, f, indent=2)</code></pre>
+  <p><code>json.dump(class_names, f, indent=2)</code> — tulis array JSON dengan indentasi 2 spasi. File ini diperlukan oleh <code>test.ipynb</code> dan aplikasi inference lainnya.</p>
+  <p class="output-info">Output: "best_mammal_model.pth" + "class_names.json" tersimpan.</p>
+</div>
+
+<div class="cell-card">
+  <div class="cell-label">Markdown — Cell 34</div>
+  <h4>Fungsi Prediksi (Inference)</h4>
+  <p class="tujuan">Tujuan: Penjelasan fungsi <code>load_mammal_classifier()</code> dan <code>predict_mammal()</code>.</p>
+</div>
+
+<div class="cell-card">
+  <div class="cell-label">Kode — Cell 35</div>
+  <h4>load_mammal_classifier &amp; predict_mammal</h4>
+  <p class="tujuan">Tujuan: Fungsi untuk inference gambar baru tanpa perlu training ulang.</p>
+  <pre><code>def load_mammal_classifier(checkpoint_path=BEST_MODEL_PATH, device=None):
+    ckpt = torch.load(checkpoint_path, map_location=device)
+    m = models.resnet18(weights=None)
+    m.fc = nn.Linear(m.fc.in_features, len(ckpt["class_names"]))
+    m.load_state_dict(ckpt["model_state_dict"])
+    m.eval()
+    tf = transforms.Compose([
+        transforms.Resize((ckpt["img_size"], ckpt["img_size"])),
+        transforms.ToTensor(),
+        transforms.Normalize(ckpt["mean"], ckpt["std"]),
+    ])
+    return m, tf, ckpt["class_names"]
+
+def predict_mammal(image_path, top_k=5):
+    model, transform, class_names_ = load_mammal_classifier()
+    img = Image.open(image_path).convert("RGB")
+    tensor = transform(img).unsqueeze(0)
+    with torch.no_grad():
+        output = model(tensor)
+        probs = torch.softmax(output, dim=1)[0]
+    top_probs, top_idxs = torch.topk(probs, k=min(top_k, len(class_names_)))
+    results = [(class_names_[idx], prob.item()) for idx, prob in zip(top_idxs, top_probs)]
+    return results</code></pre>
+  <p><code>load_mammal_classifier()</code> — muat checkpoint, rebuild ResNet-18, set eval mode, siapkan transform. <code>predict_mammal()</code> — buka gambar, transform, forward pass, softmax, ambil top-K prediksi. <code>torch.topk()</code> — ambil K index dengan probabilitas tertinggi. Kembalikan list (nama_kelas, confidence).</p>
+</div>
+
+<div class="cell-card">
+  <div class="cell-label">Kode — Cell 36</div>
+  <h4>Contoh Penggunaan predict_mammal</h4>
+  <p class="tujuan">Tujuan: Demonstrasi penggunaan fungsi prediksi pada satu gambar dari test set.</p>
+  <p>Pilih satu gambar acak dari data test. Panggil <code>predict_mammal(example_path)</code>. Tampilkan gambar, label sebenarnya, dan hasil prediksi (top-5).</p>
+  <p class="output-info">Output: Gambar + "Prediksi: armadillo (100.0%)" + 5 top prediksi.</p>
+</div>
+
+<div class="cell-card">
+  <div class="cell-label">Markdown — Cell 37</div>
+  <h4>Cara Pakai Fungsi di Sistem Lain</h4>
+  <p class="tujuan">Tujuan: Panduan menggunakan fungsi <code>predict_mammal()</code> di aplikasi web/desktop.</p>
+</div>
+
+<div class="cell-card">
+  <div class="cell-label">Markdown — Cell 38</div>
+  <h4>Catatan Pengumpulan UAS</h4>
+  <p class="tujuan">Tujuan: Checklist pengumpulan UAS (video YouTube, link source code, link dataset) dan tips jika training lambat.</p>
+</div>
+
+<!-- ===== BAB D ===== -->
+<h2 id="bab-d"><span class="section-number">BAB D</span> Penjelasan Kode per Cell — test.ipynb</h2>
+<p>Notebook untuk inference gambar baru menggunakan model yang sudah dilatih. Tidak perlu training ulang.</p>
+
+<div class="cell-card">
+  <div class="cell-label">Markdown — Cell 1</div>
+  <h4>Judul dan Petunjuk</h4>
+  <p class="tujuan">Tujuan: Informasi bahwa notebook ini untuk menguji model dengan gambar di luar dataset. Pengguna diminta meletakkan gambar di folder <code>test_images/</code>.</p>
+</div>
+
+<div class="cell-card">
+  <div class="cell-label">Kode — Cell 2</div>
+  <h4>Import Library</h4>
+  <p class="tujuan">Tujuan: Import semua library yang diperlukan untuk inference.</p>
+  <pre><code>import os, sys, json, time, random
+import numpy as np
+import matplotlib.pyplot as plt
+from PIL import Image
+import torch
+import torch.nn as nn
+from torchvision import transforms, models</code></pre>
+  <p>Library standar: os, json, time untuk file handling, JSON, dan timing. numpy, matplotlib.pyplot, PIL untuk image processing. torch, torch.nn, torchvision untuk model dan transform.</p>
+  <p class="output-info">Output: "Semua library berhasil dimuat."</p>
+</div>
+
+<div class="cell-card">
+  <div class="cell-label">Markdown — Cell 3</div>
+  <h4>Load Model</h4>
+  <p class="tujuan">Tujuan: Header untuk bagian memuat model yang sudah dilatih.</p>
+</div>
+
+<div class="cell-card">
+  <div class="cell-label">Kode — Cell 4</div>
+  <h4>Memuat Model dari best_mammal_model.pth</h4>
+  <p class="tujuan">Tujuan: Memuat bobot model, class names, dan konfigurasi transformasi dari file checkpoint.</p>
+  <pre><code>DEVICE = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+MODEL_PATH = "best_mammal_model.pth"
+CLASSES_PATH = "class_names.json"
+
+with open(CLASSES_PATH) as f:
+    class_names = json.load(f)
+
+ckpt = torch.load(MODEL_PATH, map_location=DEVICE, weights_only=False)
+
+model = models.resnet18(weights=None)
+model.fc = nn.Linear(model.fc.in_features, len(ckpt["class_names"]))
+model.load_state_dict(ckpt["model_state_dict"])
+model.to(DEVICE)
+model.eval()
+
+transform = transforms.Compose([
+    transforms.Resize((ckpt["img_size"], ckpt["img_size"])),
+    transforms.ToTensor(),
+    transforms.Normalize(ckpt["mean"], ckpt["std"]),
+])</code></pre>
+  <p><strong>Penjelasan:</strong> Tentukan DEVICE (CPU/CUDA). Baca <code>class_names.json</code>. Load checkpoint dengan <code>torch.load()</code>. Rebuild arsitektur ResNet-18 dengan 45 output. Masukkan bobot dengan <code>load_state_dict()</code>. Set ke eval mode. Siapkan transformasi (Resize, ToTensor, Normalize) dengan parameter dari checkpoint. <code>weights_only=False</code> diperlukan karena file disimpan dengan PyTorch versi baru.</p>
+  <p class="output-info">Output: "Device: cpu" + "Model ResNet-18 siap! Kelas: 45" + "Ukuran input: 160x160"</p>
+</div>
+
+<div class="cell-card">
+  <div class="cell-label">Markdown — Cell 5</div>
+  <h4>Fungsi Prediksi Header</h4>
+  <p class="tujuan">Tujuan: Header untuk definisi fungsi prediksi.</p>
+</div>
+
+<div class="cell-card">
+  <div class="cell-label">Kode — Cell 6</div>
+  <h4>Fungsi predict, show_prediction, classify_image</h4>
+  <p class="tujuan">Tujuan: Tiga fungsi untuk menjalankan prediksi, menampilkan hasil, dan menggabungkannya.</p>
+  <pre><code>def predict(image_path, top_k=5):
+    img = Image.open(image_path).convert("RGB")
+    tensor = transform(img).unsqueeze(0).to(DEVICE)
+    with torch.no_grad():
+        output = model(tensor)
+        probs = torch.softmax(output, dim=1)[0]
+    top_probs, top_idxs = torch.topk(probs, k=min(top_k, len(class_names)))
+    results = [(class_names[idx.item()], prob.item())
+               for idx, prob in zip(top_idxs, top_probs)]
+    return results, img, probs
+
+def show_prediction(image_path, results, img_original, probs, elapsed_ms, save_path=None):
+    fig, axes = plt.subplots(1, 2, figsize=(14, 6))
+    # Kiri: gambar + prediksi utama
+    axes[0].imshow(img_original)
+    axes[0].axis("off")
+    label = results[0][0].replace("_", " ").title()
+    axes[0].set_title(f"{label}\n{results[0][1]*100:.1f}%", color="green")
+    # Kanan: bar chart top-5
+    names = [r[0].replace("_", " ").title() for r in results]
+    confs = [r[1]*100 for r in results]
+    axes[1].barh(names[::-1], confs[::-1], color=["#1a73e8","#2e7d32","#e65100","#6a1b9a","#c62828"])
+    axes[1].set_xlim(0, 100)
+    axes[1].set_xlabel("Confidence (%)")
+    axes[1].set_title("Top-5 Prediksi")
+    if save_path: plt.savefig(save_path, dpi=150, bbox_inches="tight")
+    plt.show()
+    print(f"Prediksi utama: {results[0][0]} ({results[0][1]*100:.1f}%) | Waktu: {elapsed_ms:.0f} ms")
+
+def classify_image(image_path, top_k=5, show=True, save_path=None):
+    t0 = time.time()
+    results, img_original, probs = predict(image_path, top_k)
+    elapsed_ms = (time.time() - t0) * 1000
+    if show: show_prediction(image_path, results, img_original, probs, elapsed_ms, save_path)
+    return results</code></pre>
+  <p><strong>predict():</strong> Buka gambar &rarr; transform &rarr; <code>unsqueeze(0)</code> tambah batch dimension &rarr; forward pass dengan <code>torch.no_grad()</code> &rarr; softmax &rarr; top-k. <code>topk()</code> ambil K tertinggi. Kembalikan list (nama, prob), gambar asli, dan semua probabilitas.</p>
+  <p><strong>show_prediction():</strong> Layout horizontal 2 panel. Kiri: gambar dengan label prediksi utama. Kanan: horizontal bar chart top-5 dengan warna berbeda. Opsi <code>save_path</code> untuk menyimpan ke file PNG.</p>
+  <p><strong>classify_image():</strong> Gabungan: timing dengan <code>time.time()</code>, panggil predict, panggil show_prediction, kembalikan results.</p>
+  <p class="output-info">Output: "Fungsi siap digunakan."</p>
+</div>
+
+<div class="cell-card">
+  <div class="cell-label">Markdown — Cell 7</div>
+  <h4>Buat Folder Test</h4>
+  <p class="tujuan">Tujuan: Instruksi untuk membuat folder <code>test_images/</code> dan meletakkan gambar di sana.</p>
+</div>
+
+<div class="cell-card">
+  <div class="cell-label">Kode — Cell 8</div>
+  <h4>Membuat dan Mengecek Folder test_images/</h4>
+  <p class="tujuan">Tujuan: Membuat folder test (jika belum ada) dan mendaftar gambar yang sudah ada.</p>
+  <pre><code>TEST_DIR = "test_images"
+os.makedirs(TEST_DIR, exist_ok=True)
+valid_ext = (".jpg", ".jpeg", ".png")
+existing = [f for f in os.listdir(TEST_DIR) if f.lower().endswith(valid_ext)]</code></pre>
+  <p><code>os.makedirs(exist_ok=True)</code> — buat folder jika belum ada. Filter file gambar dengan ekstensi yang valid. Tampilkan daftar file yang ditemukan.</p>
+  <p class="output-info">Output: "Folder 'test_images/' siap." + daftar file: images.jpg, pngtree-...png (2 gambar).</p>
+</div>
+
+<div class="cell-card">
+  <div class="cell-label">Markdown — Cell 9</div>
+  <h4>Uji Semua Gambar</h4>
+  <p class="tujuan">Tujuan: Header untuk menjalankan prediksi pada semua gambar di test_images/.</p>
+</div>
+
+<div class="cell-card">
+  <div class="cell-label">Kode — Cell 10</div>
+  <h4>Proses Semua Gambar</h4>
+  <p class="tujuan">Tujuan: Loop semua file gambar di test_images/ dan panggil classify_image().</p>
+  <pre><code>image_files = sorted([f for f in os.listdir(TEST_DIR)
+                     if f.lower().endswith((".jpg", ".jpeg", ".png"))])
+for fname in image_files:
+    path = os.path.join(TEST_DIR, fname)
+    print(f"\n{'='*50}\nFILE: {fname}\n{'='*50}")
+    classify_image(path)</code></pre>
+  <p>Filter dan urutkan file gambar. Loop: tampilkan separator + nama file, panggil <code>classify_image()</code>.</p>
+  <p class="output-info">Output: Hasil prediksi 2 gambar: (1) images.jpg &rarr; African Elephant 100.0% (92ms). (2) pngtree-...png &rarr; Vampire Bat 42.4% (509ms).</p>
+</div>
+
+<div class="cell-card">
+  <div class="cell-label">Markdown — Cell 11</div>
+  <h4>Uji Satu Gambar Tertentu</h4>
+  <p class="tujuan">Tujuan: Header untuk menguji satu file spesifik.</p>
+</div>
+
+<div class="cell-card">
+  <div class="cell-label">Kode — Cell 12</div>
+  <h4>Uji File Tertentu</h4>
+  <p class="tujuan">Tujuan: Menguji satu file gambar dengan nama tertentu.</p>
+  <pre><code>filename = "images.jpg"  # ganti sesuai file yang ingin diuji
+path = os.path.join(TEST_DIR, filename)
+if os.path.isfile(path):
+    classify_image(path)
+else:
+    print(f"File '{filename}' tidak ditemukan.")</code></pre>
+  <p>Pengguna tinggal mengganti variabel <code>filename</code> dengan nama file yang ingin diuji. Cek keberadaan file, lalu panggil <code>classify_image()</code>.</p>
+  <p class="output-info">Output: African Elephant 100.0% (83ms).</p>
+</div>
+
+<div class="cell-card">
+  <div class="cell-label">Markdown — Cell 13</div>
+  <h4>Export Hasil ke Gambar</h4>
+  <p class="tujuan">Tujuan: Header untuk menyimpan hasil prediksi sebagai file PNG.</p>
+</div>
+
+<div class="cell-card">
+  <div class="cell-label">Kode — Cell 14</div>
+  <h4>Simpan Semua Hasil ke test_results/</h4>
+  <p class="tujuan">Tujuan: Menyimpan hasil prediksi setiap gambar ke folder test_results/.</p>
+  <pre><code>OUTPUT_DIR = "test_results"
+os.makedirs(OUTPUT_DIR, exist_ok=True)
+for fname in image_files:
+    src = os.path.join(TEST_DIR, fname)
+    dst = os.path.join(OUTPUT_DIR, f"result_{fname}.png")
+    classify_image(src, show=True, save_path=dst)
+print(f"Semua hasil disimpan di folder '{OUTPUT_DIR}/'.")</code></pre>
+  <p>Buat folder <code>test_results/</code>. Loop semua file gambar: panggil <code>classify_image()</code> dengan parameter <code>save_path</code> = <code>result_{nama_file}.png</code>. Fungsi <code>show_prediction()</code> akan menyimpan plot ke file PNG.</p>
+  <p class="output-info">Output: 2 file PNG di test_results/. "Semua hasil disimpan di folder 'test_results/'."</p>
+</div>
+
+<!-- ===== BAB E ===== -->
+<h2 id="bab-e"><span class="section-number">BAB E</span> Detail Model &amp; Algoritma</h2>
+
+<h3>Apa itu CNN (Convolutional Neural Network)?</h3>
+<p>CNN adalah jenis jaringan saraf tiruan yang dirancang khusus untuk memproses data grid seperti gambar. CNN menggunakan operasi <strong>konvolusi</strong> — menggeser filter (kernel) kecil di atas gambar untuk mendeteksi pola seperti tepi, tekstur, dan bentuk. Keunggulan CNN dibanding MLP biasa: jumlah parameter lebih sedikit karena weight sharing, dan lebih robust terhadap translasi/rotasi objek.</p>
+
+<h3>Arsitektur ResNet-18</h3>
+<p>ResNet-18 adalah CNN dengan 18 layer (17 convolutional + 1 fully connected). Inovasi utamanya adalah <strong>residual connections</strong> (skip connections) yang memungkinkan gradient mengalir langsung ke layer awal, mengatasi masalah vanishing gradient pada jaringan dalam. Struktur ResNet-18:</p>
+<ul>
+  <li>Conv1: 7&times;7, 64 filter, stride 2</li>
+  <li>Layer1: 2 residual blocks, 64 channel</li>
+  <li>Layer2: 2 residual blocks, 128 channel</li>
+  <li>Layer3: 2 residual blocks, 256 channel</li>
+  <li>Layer4: 2 residual blocks, 512 channel &larr; <strong>yang di-fine-tune</strong></li>
+  <li>Average Pooling + FC (512 &rarr; 1000) &larr; <strong>diganti jadi 512 &rarr; 45</strong></li>
+</ul>
+
+<h3>Transfer Learning</h3>
+<p>Teknik memanfaatkan model yang sudah dilatih pada dataset besar (ImageNet: 1.2 juta gambar, 1000 kelas) lalu diadaptasi ke dataset target yang lebih kecil. Keuntungan:</p>
+<ol>
+  <li>Training lebih cepat (konvergensi dalam epoch lebih sedikit)</li>
+  <li>Membutuhkan lebih sedikit data (cocok untuk dataset 13.751 gambar)</li>
+  <li>Fitur visual dasar sudah dipelajari (tepi, tekstur, bentuk)</li>
+</ol>
+
+<h3>Fine-tuning Strategy</h3>
+<p>Lapisan awal CNN menangkap fitur umum (tepi, warna) yang berlaku universal. Lapisan akhir menangkap fitur spesifik dataset. Strategi yang digunakan:</p>
+<table>
+  <tr><th>Bagian Model</th><th>Status</th><th>Alasan</th></tr>
+  <tr><td>Conv1, Layer1, Layer2, Layer3</td><td><strong>Frozen</strong> (tidak di-train)</td><td>Fitur dasar (tepi, tekstur) sudah baik dari ImageNet</td></tr>
+  <tr><td>Layer4</td><td><strong>Fine-tuned</strong> (di-train)</td><td>Fitur spesifik bentuk mamalia perlu adaptasi</td></tr>
+  <tr><td>FC Layer (512 &rarr; 45)</td><td><strong>Baru</strong> (di-train dari awal)</td><td>Output 1000 kelas ImageNet diganti 45 kelas mamalia</td></tr>
+</table>
+
+<h3>Augmentasi Data</h3>
+<ul>
+  <li><strong>RandomHorizontalFlip(p=0.5)</strong> — membalik gambar horizontal dengan probabilitas 50%. Membantu model belajar bahwa objek tetap sama meskipun menghadap kiri/kanan.</li>
+  <li><strong>RandomRotation(15)</strong> — memutar gambar secara acak &plusmn;15 derajat. Membantu model belajar bahwa objek tetap sama meskipun sedikit miring.</li>
+</ul>
+
+<h3>Normalisasi ImageNet</h3>
+<p>Mean = [0.485, 0.456, 0.406] dan Std = [0.229, 0.224, 0.225] adalah rata-rata dan standar deviasi dataset ImageNet yang dihitung dari jutaan gambar. Normalisasi dengan statistik yang sama penting karena model pretrained sudah terbiasa dengan distribusi input tersebut.</p>
+
+<h3>Stratified Split</h3>
+<p>Data dibagi 70/15/15 dengan <code>train_test_split(stratify=targets)</code>. Stratified = menjaga proporsi setiap kelas agar sama di semua subset. Jika dataset tidak seimbang (vicuna 215 gambar vs polar_bear 356), stratified split memastikan setiap subset memiliki proporsi kelas yang representatif.</p>
+
+<h3>Metrik Evaluasi</h3>
+<table>
+  <tr><th>Metrik</th><th>Penjelasan</th></tr>
+  <tr><td><strong>Accuracy</strong></td><td>Persentase prediksi benar dari total prediksi. 87.98% berarti ~1.814 dari 2.063 citra test diklasifikasikan benar.</td></tr>
+  <tr><td><strong>Precision</strong></td><td>Dari semua yang diprediksi sebagai kelas X, berapa % yang benar-benar kelas X.</td></tr>
+  <tr><td><strong>Recall</strong></td><td>Dari semua yang benar-benar kelas X, berapa % yang berhasil terdeteksi.</td></tr>
+  <tr><td><strong>F1-Score</strong></td><td>Harmonic mean precision &amp; recall. Baik untuk dataset tidak seimbang.</td></tr>
+</table>
+
+<!-- ===== BAB F ===== -->
+<h2 id="bab-f"><span class="section-number">BAB F</span> Panduan Video YouTube (7-10 menit)</h2>
+<p>Berikut urutan narasi dan poin-poin yang harus dijelaskan dalam video. Durasi total: 7-10 menit.</p>
+
+<div class="youtube-script">
+  <h3>Segmen 1: Pembukaan (0:00 - 0:30)</h3>
+  <p><span class="video-timing">[0:00-0:15]</span> Perkenalan diri: nama, NIM, program studi.</p>
+  <p><span class="video-timing">[0:15-0:30]</span> Judul tugas: "UAS Pengolahan Citra Digital — Klasifikasi 45 Spesies Mamalia menggunakan CNN dengan Transfer Learning". Mata kuliah, dosen pengampu.</p>
+</div>
+
+<div class="youtube-script">
+  <h3>Segmen 2: Soal 1 — Dataset (0:30 - 2:00)</h3>
+  <p><span class="video-timing">[0:30-1:00]</span> Tampilkan folder <code>mammals/</code>. Jelaskan nama dataset (Mammals Image Classification Dataset - 45 Animals), sumber (Kaggle, asaniczka).</p>
+  <p><span class="video-timing">[1:00-1:30]</span> Tujuan penggunaan: mengklasifikasikan 45 spesies mamalia berdasarkan gambar. Tampilkan statistik: 13.751 citra, 45 kelas.</p>
+  <p><span class="video-timing">[1:30-2:00]</span> Tampilkan contoh visual (grid 9 gambar acak) dari notebook. Sebutkan distribusi per kelas (vicuna 215 terendah, polar_bear 356 tertinggi).</p>
+</div>
+
+<div class="youtube-script">
+  <h3>Segmen 3: Soal 2 — Representasi Citra (2:00 - 3:30)</h3>
+  <p><span class="video-timing">[2:00-2:30]</span> Tunjukkan cara membaca citra dengan PIL (<code>Image.open()</code>, urutan RGB) dan OpenCV (<code>cv2.imread()</code>, urutan BGR).</p>
+  <p><span class="video-timing">[2:30-3:00]</span> Jelaskan representasi array: shape (256, 256, 3), tipe data uint8, nilai pixel 0-255. Tampilkan contoh nilai pixel di (0,0).</p>
+  <p><span class="video-timing">[3:00-3:30]</span> Tunjukkan visualisasi pemisahan channel R, G, B. Jelaskan bahwa setiap channel menyimpan intensitas warna tertentu.</p>
+</div>
+
+<div class="youtube-script">
+  <h3>Segmen 4: Soal 3 — Preprocessing (3:30 - 5:00)</h3>
+  <p><span class="video-timing">[3:30-4:00]</span> Tampilkan tabel 7 teknik preprocessing. Jelaskan resize (160&times;160) dan grayscale beserta fungsinya.</p>
+  <p><span class="video-timing">[4:00-4:30]</span> Demonstrasi kode preprocessing: normalisasi pixel (0-255 &rarr; 0-1), Gaussian blur (kernel 7&times;7), Canny edge detection. Tunjukkan hasil visual.</p>
+  <p><span class="video-timing">[4:30-5:00]</span> Demonstrasi segmentasi Otsu, ekstraksi HOG (vektor 2916 dimensi). Jelaskan bahwa untuk training, preprocessing yang dipakai adalah resize + normalisasi ImageNet + augmentasi (flip &amp; rotasi), tetap RGB.</p>
+</div>
+
+<div class="youtube-script">
+  <h3>Segmen 5: Soal 4 — Algoritma ML (5:00 - 6:30)</h3>
+  <p><span class="video-timing">[5:00-5:30]</span> Jelaskan CNN: lapisan konvolusi mengekstrak fitur bertingkat (tepi &rarr; tekstur &rarr; bentuk kompleks).</p>
+  <p><span class="video-timing">[5:30-6:00]</span> Jelaskan ResNet-18 + Transfer Learning: pretrained ImageNet, freeze layer awal, fine-tune layer4 + FC layer. Tampilkan kode pembuatan model.</p>
+  <p><span class="video-timing">[6:00-6:30]</span> Hubungan preprocessing dengan pengenalan objek: fitur dari konvolusi &rarr; softmax &rarr; probabilitas 45 kelas &rarr; kelas tertinggi = hasil prediksi.</p>
+</div>
+
+<div class="youtube-script">
+  <h3>Segmen 6: Soal 5 — Hasil & Analisis (6:30 - 8:30)</h3>
+  <p><span class="video-timing">[6:30-7:00]</span> Tampilkan proses training 15 epoch. Tunjukkan log epoch (loss &amp; akurasi menurun/meningkat). Grafik kurva training.</p>
+  <p><span class="video-timing">[7:00-7:30]</span> Tampilkan akurasi test: <strong>87.98%</strong>. Classification report (precision, recall, F1 per kelas).</p>
+  <p><span class="video-timing">[7:30-8:00]</span> Tampilkan confusion matrix 45&times;45. Jelaskan diagonal = benar, off-diagonal = kesalahan. Tampilkan 12 contoh prediksi (benar hijau, salah merah).</p>
+  <p><span class="video-timing">[8:00-8:30]</span> Kesimpulan: model sangat baik (87.98%), preprocessing membantu, transfer learning efektif untuk dataset terbatas.</p>
+</div>
+
+<div class="youtube-script">
+  <h3>Segmen 7: Demo test.ipynb (8:30 - 9:00)</h3>
+  <p><span class="video-timing">[8:30-9:00]</span> Buka <code>test.ipynb</code>. Jalankan. Tunjukkan proses: load model &rarr; prediksi gambar gajah &rarr; hasil: African Elephant 100%. Tampilkan juga contoh gambar lain.</p>
+</div>
+
+<div class="youtube-script">
+  <h3>Segmen 8: Penutup (9:00 - 10:00)</h3>
+  <p><span class="video-timing">[9:00-9:30]</span> Saran pengembangan: coba arsitektur lain (ResNet-50, EfficientNet), lebih banyak augmentasi, training lebih lama, atau deployment ke web.</p>
+  <p><span class="video-timing">[9:30-10:00]</span> Link-link yang dikumpulkan: link dataset Kaggle, link source code (GitHub/Google Drive), link video YouTube. Ucapan terima kasih kepada dosen pengampu.</p>
+</div>
+
+<!-- ===== FOOTER ===== -->
+<div class="footer">
+  <p><strong>UAS Pengolahan Citra Digital</strong> &mdash; Klasifikasi 45 Spesies Mamalia &mdash; Ilmu Komputer</p>
+  <p>Dokumentasi ini disusun untuk memenuhi Ujian Akhir Semester Pengolahan Citra Digital</p>
+</div>
+
+</div>
+</body>
+</html>
